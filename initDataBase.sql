@@ -1,0 +1,58 @@
+﻿CREATE DATABASE QuanLyCaPhe
+GO
+
+USE QuanLyCaPhe
+GO
+
+-- 1. Loại đồ uống
+CREATE TABLE DrinkCategory
+(
+    ID INT IDENTITY(1,1) PRIMARY KEY,
+    CategoryName NVARCHAR(100) NOT NULL DEFAULT N'Chưa đặt tên'
+)
+GO
+
+-- 2. Đồ uống
+CREATE TABLE Drink
+(
+    ID INT IDENTITY(1,1) PRIMARY KEY,
+    DrinkName NVARCHAR(100) NOT NULL DEFAULT N'Chưa đặt tên',
+    CategoryID INT NOT NULL,
+    Price DECIMAL(18, 0) NOT NULL DEFAULT 0,
+    FOREIGN KEY (CategoryID) REFERENCES dbo.DrinkCategory(ID)
+)
+GO
+
+-- 3. Tài khoản
+CREATE TABLE Account
+(
+    Username NVARCHAR(100) PRIMARY KEY,
+    DisplayName NVARCHAR(100) NOT NULL DEFAULT N'Chưa đặt tên',
+    Password NVARCHAR(100) NOT NULL,
+    AccountType INT NOT NULL DEFAULT 0
+)
+GO
+
+-- 4. Hóa đơn
+CREATE TABLE Bill
+(
+    ID INT IDENTITY(1,1) PRIMARY KEY,
+    BillDate DATETIME NOT NULL DEFAULT GETDATE(),
+    Username NVARCHAR(100) NULL, -- CHO PHÉP NULL
+    TotalPrice DECIMAL(18, 0) NOT NULL DEFAULT 0,
+    Status INT NOT NULL DEFAULT 0,
+    FOREIGN KEY (Username) REFERENCES dbo.Account(Username) ON DELETE SET NULL
+)
+GO
+
+-- 5. Chi tiết hóa đơn
+CREATE TABLE BillInfo
+(
+    ID INT IDENTITY(1,1) PRIMARY KEY,
+    BillID INT NOT NULL,
+    DrinkID INT NOT NULL,
+    Quantity INT NOT NULL DEFAULT 0,
+    FOREIGN KEY (BillID) REFERENCES dbo.Bill(ID) ON DELETE CASCADE,
+    FOREIGN KEY (DrinkID) REFERENCES dbo.Drink(ID)
+)
+GO
